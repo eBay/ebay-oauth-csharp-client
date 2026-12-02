@@ -3,7 +3,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <RootNamespace>eBay.ApiClient.Auth.oAuth2</RootNamespace>
     <PackageId>eBay.OAuth.Client</PackageId>
-    <Version>2.0.3</Version>
+    <Version>2.0.4</Version>
   </PropertyGroup>
   <ItemGroup>
     <Folder Include="eBay\ApiClient\Auth\" />
@@ -11,7 +11,7 @@
   <ItemGroup>
     <PackageReference Include="YamlDotNet" Version="13.1.1" />
     <PackageReference Include="RestSharp" Version="112.0.0" />
-    <PackageReference Include="log4net" Version="2.0.15" />
+    <PackageReference Include="log4net" Version="3.5.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
   </ItemGroup>
 </Project>
