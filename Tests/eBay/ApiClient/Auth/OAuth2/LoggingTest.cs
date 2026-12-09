@@ -20,8 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using eBay.ApiClient.Auth.OAuth2.Model;
-using log4net.Appender;
-using log4net.Config;
 using Microsoft.Extensions.Logging;
 using RestSharp;
 using Xunit;
@@ -59,40 +57,27 @@ namespace eBay.ApiClient.Auth.OAuth2
         }
 
         [Fact]
-        public void OAuth2Api_DefaultConstructor_LogsToLog4Net()
+        public void OAuth2Api_WithoutLogger_Works()
         {
             CredentialUtil.Load(ConfigPath);
-            MemoryAppender appender = ConfigureLog4Net();
 
-            new OAuth2Api().GenerateUserAuthorizationUrl(OAuthEnvironment.PRODUCTION, scopes, "default-ctor");
-
-            Assert.Contains(appender.GetEvents(), e =>
-                e.LoggerName == typeof(OAuth2Api).FullName
-                && e.Level == log4net.Core.Level.Debug
-                && e.RenderedMessage.Contains("default-ctor"));
+            Assert.NotNull(new OAuth2Api().GenerateUserAuthorizationUrl(OAuthEnvironment.PRODUCTION, scopes, null));
+            Assert.NotNull(new OAuth2Api(null).GenerateUserAuthorizationUrl(OAuthEnvironment.PRODUCTION, scopes, null));
         }
 
         [Fact]
-        public void OAuth2Api_NullLogger_FallsBackToLog4Net()
+        public void CredentialUtil_Load_WithoutLogger_Works()
         {
             CredentialUtil.Load(ConfigPath);
-            MemoryAppender appender = ConfigureLog4Net();
+            CredentialUtil.Load(ConfigPath, null);
 
-            new OAuth2Api(null).GenerateUserAuthorizationUrl(OAuthEnvironment.PRODUCTION, scopes, "null-logger");
-
-            Assert.Contains(appender.GetEvents(), e => e.RenderedMessage.Contains("null-logger"));
+            Assert.NotNull(CredentialUtil.GetCredentials(OAuthEnvironment.PRODUCTION));
         }
 
         [Fact]
-        public void CredentialUtil_Load_WithoutLogger_LogsToLog4Net()
+        public void Library_DoesNotReferenceLog4Net()
         {
-            MemoryAppender appender = ConfigureLog4Net();
-
-            CredentialUtil.Load(ConfigPath);
-
-            Assert.Contains(appender.GetEvents(), e =>
-                e.LoggerName == typeof(CredentialUtil).FullName
-                && e.Level == log4net.Core.Level.Info);
+            Assert.DoesNotContain(typeof(OAuth2Api).Assembly.GetReferencedAssemblies(), a => a.Name == "log4net");
         }
 
         [Fact]
@@ -124,13 +109,6 @@ namespace eBay.ApiClient.Auth.OAuth2
             new OAuth2Api(logger).HandleApiResponse(response, TokenType.APPLICATION);
 
             Assert.Contains(logger.Entries, e => e.Level == LogLevel.Information && e.Message == "Fetched the token successfully from API");
-        }
-
-        private static MemoryAppender ConfigureLog4Net()
-        {
-            MemoryAppender appender = new MemoryAppender();
-            BasicConfigurator.Configure(log4net.LogManager.GetRepository(typeof(OAuth2Api).Assembly), appender);
-            return appender;
         }
 
         internal sealed class CapturingLogger<T> : ILogger<T>

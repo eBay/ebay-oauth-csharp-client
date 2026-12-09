@@ -27,11 +27,11 @@ later and on .NET Framework 4.7.2 or later.
 
 # Add the eBay.OAuth.Client NuGet Package
 
-**Current Version** : 2.1.0
+**Current Version** : 3.0.0
 
 Use of this source code is governed by [Apache-2.0
 license](https://opensource.org/licenses/Apache-2.0).If you’re looking
-for the latest stable version (2.1.0), you can grab it directly from
+for the latest stable version (3.0.0), you can grab it directly from
 NuGet.org.
 
 ``` xml
@@ -54,7 +54,7 @@ https://www.nuget.org/packages/eBay.OAuth.Client
   **eBay.OAuth.Client** package:
 
 ``` xml
-Install-Package eBay.OAuth.Client -Version 2.1.0
+Install-Package eBay.OAuth.Client -Version 3.0.0
 ```
 
 - After the command completes, open the **.csproj** file to see the
@@ -62,7 +62,7 @@ Install-Package eBay.OAuth.Client -Version 2.1.0
 
 ``` xml
 <ItemGroup>
-   <PackageReference Include="eBay.OAuth.Client" Version="2.1.0" />
+   <PackageReference Include="eBay.OAuth.Client" Version="3.0.0" />
 </ItemGroup>
 ```
 
@@ -72,7 +72,7 @@ Install-Package eBay.OAuth.Client -Version 2.1.0
   **eBay.OAuth.Client** package:
 
 ``` xml
-dotnet add package eBay.OAuth.Client --version 2.1.0
+dotnet add package eBay.OAuth.Client --version 3.0.0
 ```
 
 - After the command completes, open the **.csproj** file to see the
@@ -80,7 +80,7 @@ dotnet add package eBay.OAuth.Client --version 2.1.0
 
 ``` xml
 <ItemGroup>
-   <PackageReference Include="eBay.OAuth.Client" Version="2.1.0" />
+   <PackageReference Include="eBay.OAuth.Client" Version="3.0.0" />
 </ItemGroup>
 ```
 
@@ -90,7 +90,7 @@ dotnet add package eBay.OAuth.Client --version 2.1.0
   **eBay.OAuth.Client** package:
 
 ``` xml
-paket add eBay.OAuth.Client --version 2.1.0
+paket add eBay.OAuth.Client --version 3.0.0
 ```
 
 - After the command completes, open the **.csproj** file to see the
@@ -98,7 +98,7 @@ paket add eBay.OAuth.Client --version 2.1.0
 
 ``` xml
 <ItemGroup>
-   <PackageReference Include="eBay.OAuth.Client" Version="2.1.0" />
+   <PackageReference Include="eBay.OAuth.Client" Version="3.0.0" />
 </ItemGroup>
 ```
 
@@ -212,10 +212,13 @@ services.AddSingleton<OAuth2Api>();
 ```
 
 When no logger is given (`new OAuth2Api()`, `CredentialUtil.Load(path)`),
-the library logs to [log4net](https://logging.apache.org/log4net/) as in
-earlier versions, using the `eBay.ApiClient.Auth.OAuth2.*` logger names.
-This log4net fallback is deprecated and will be removed in 3.0.0; pass a
-logger to keep receiving log output after upgrading.
+nothing is logged.
+
+**Upgrading from 2.x:** versions before 3.0.0 logged to log4net when no
+logger was given. To keep log4net output, add a log4net provider for
+Microsoft.Extensions.Logging (for example
+`Microsoft.Extensions.Logging.Log4Net.AspNetCore`) and pass the resulting
+logger.
 
 # Contribution
 
