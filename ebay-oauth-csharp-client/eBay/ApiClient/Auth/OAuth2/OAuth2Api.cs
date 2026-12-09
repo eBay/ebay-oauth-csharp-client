@@ -321,8 +321,8 @@ namespace eBay.ApiClient.Auth.OAuth2
                     };
                     oAuthResponse.RefreshToken = refreshToken;
                 }
+                logger.LogInformation("Fetched the token successfully from API");
             }
-            logger.LogInformation("Fetched the token successfully from API");
             return oAuthResponse;
         }
     }

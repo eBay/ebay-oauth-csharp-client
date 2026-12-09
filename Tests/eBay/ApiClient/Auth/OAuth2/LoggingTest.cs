@@ -18,10 +18,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Net;
 using eBay.ApiClient.Auth.OAuth2.Model;
 using log4net.Appender;
 using log4net.Config;
 using Microsoft.Extensions.Logging;
+using RestSharp;
 using Xunit;
 
 namespace eBay.ApiClient.Auth.OAuth2
@@ -91,6 +93,37 @@ namespace eBay.ApiClient.Auth.OAuth2
             Assert.Contains(appender.GetEvents(), e =>
                 e.LoggerName == typeof(CredentialUtil).FullName
                 && e.Level == log4net.Core.Level.Info);
+        }
+
+        [Fact]
+        public void HandleApiResponse_Error_DoesNotLogSuccess()
+        {
+            CapturingLogger<OAuth2Api> logger = new CapturingLogger<OAuth2Api>();
+            RestResponse response = new RestResponse
+            {
+                StatusCode = HttpStatusCode.BadRequest,
+                Content = "invalid_client"
+            };
+
+            new OAuth2Api(logger).HandleApiResponse(response, TokenType.APPLICATION);
+
+            Assert.Contains(logger.Entries, e => e.Level == LogLevel.Error && e.Message.Contains("invalid_client"));
+            Assert.DoesNotContain(logger.Entries, e => e.Message.Contains("successfully"));
+        }
+
+        [Fact]
+        public void HandleApiResponse_Success_LogsSuccess()
+        {
+            CapturingLogger<OAuth2Api> logger = new CapturingLogger<OAuth2Api>();
+            RestResponse response = new RestResponse
+            {
+                StatusCode = HttpStatusCode.OK,
+                Content = "{\"access_token\":\"token\",\"expires_in\":3600}"
+            };
+
+            new OAuth2Api(logger).HandleApiResponse(response, TokenType.APPLICATION);
+
+            Assert.Contains(logger.Entries, e => e.Level == LogLevel.Information && e.Message == "Fetched the token successfully from API");
         }
 
         private static MemoryAppender ConfigureLog4Net()
