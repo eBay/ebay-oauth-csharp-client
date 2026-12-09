@@ -24,6 +24,7 @@ using System.Net;
 using Newtonsoft.Json;
 using System.Text;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace eBay.ApiClient.Auth.OAuth2
 {
@@ -32,18 +33,18 @@ namespace eBay.ApiClient.Auth.OAuth2
         private readonly ILogger logger;
 
         /*
-         * Logs to log4net, as in earlier versions.
+         * No logging; use the ILogger overload to receive log output.
          */
         public OAuth2Api() : this(null)
         {
         }
 
         /*
-         * Logs to the given logger; falls back to log4net when null.
+         * Logs to the given logger; no logging when null.
          */
         public OAuth2Api(ILogger<OAuth2Api> logger)
         {
-            this.logger = (ILogger)logger ?? new Log4NetLogger(typeof(OAuth2Api));
+            this.logger = (ILogger)logger ?? NullLogger.Instance;
         }
 
         private static AppTokenCache appTokenCache = new AppTokenCache();
