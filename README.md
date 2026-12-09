@@ -21,9 +21,8 @@ Tokens](https://developer.ebay.com/api-docs/static/oauth-tokens.html).
 
 # Supported Languages
 
-eBay OAuth Client is a class library that targets the .NET Standard 2.0.
-This library can be used by any .NET implementation that supports 2.0
-version of the .NET Standard.
+eBay OAuth Client is a class library that targets .NET 6.0. It can be
+used by applications running on .NET 6.0 or later.
 
 # Add the eBay.OAuth.Client NuGet Package
 
@@ -185,6 +184,36 @@ OAuth2Api.ExchangeCodeForAccessToken(OAuthEnvironment environment, String code)
 ``` csharp
 OAuth2Api.GetAccessToken(OAuthEnvironment environment, String refreshToken, IList<String> scopes)
 ```
+
+# Logging
+
+The library logs through
+[Microsoft.Extensions.Logging](https://learn.microsoft.com/en-us/dotnet/core/extensions/logging),
+so it works with any provider that plugs into it (console, Serilog,
+NLog, log4net, …). Pass a logger to `CredentialUtil.Load` and to the
+`OAuth2Api` constructor:
+
+``` csharp
+using Microsoft.Extensions.Logging;
+
+ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
+
+CredentialUtil.Load("ebay-config.yaml", loggerFactory.CreateLogger("eBay.OAuth.Client"));
+OAuth2Api oAuth2Api = new OAuth2Api(loggerFactory.CreateLogger<OAuth2Api>());
+```
+
+With dependency injection, register `OAuth2Api` and the container
+supplies the `ILogger<OAuth2Api>`:
+
+``` csharp
+services.AddSingleton<OAuth2Api>();
+```
+
+When no logger is given (`new OAuth2Api()`, `CredentialUtil.Load(path)`),
+the library logs to [log4net](https://logging.apache.org/log4net/) as in
+earlier versions, using the `eBay.ApiClient.Auth.OAuth2.*` logger names.
+This log4net fallback is deprecated and will be removed in 3.0.0; pass a
+logger to keep receiving log output after upgrading.
 
 # Contribution
 
