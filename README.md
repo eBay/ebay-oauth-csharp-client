@@ -21,8 +21,9 @@ Tokens](https://developer.ebay.com/api-docs/static/oauth-tokens.html).
 
 # Supported Languages
 
-eBay OAuth Client is a class library that targets .NET 6.0. It can be
-used by applications running on .NET 6.0 or later.
+eBay OAuth Client is a class library that targets .NET 6.0 and .NET
+Standard 2.0. It can be used by applications running on .NET 6.0 or
+later and on .NET Framework 4.7.2 or later.
 
 # Add the eBay.OAuth.Client NuGet Package
 
@@ -109,7 +110,8 @@ paket add eBay.OAuth.Client --version 2.1.0
 <!-- -->
 
 - **ebay-oauth-csharp-client.dll** will be created at
-  ebay-oauth-csharp-client/bin/Debug/net6.0
+  ebay-oauth-csharp-client/bin/Debug/net6.0 and
+  ebay-oauth-csharp-client/bin/Debug/netstandard2.0
 
 # Use the eBay.OAuth.Client in the .NET App
 
