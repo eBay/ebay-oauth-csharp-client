@@ -28,6 +28,7 @@ namespace eBay.ApiClient.Auth.OAuth2
 {
     public static class CredentialUtil {
 
+        private static readonly ILogger defaultLogger = new Log4NetLogger(typeof(CredentialUtil));
         static readonly ConcurrentDictionary<String, Credentials> envCredentials = new ConcurrentDictionary<String, Credentials>();
 
         public class Credentials {
@@ -53,17 +54,35 @@ namespace eBay.ApiClient.Auth.OAuth2
         }
 
         /*
-         * Loading StreamReader
+         * Loading YAML file
+         */
+        public static void Load(String yamlFile)
+        {
+            Load(yamlFile, null);
+        }
+
+        /*
+         * Loading YAML file, logging to the given logger (log4net when null)
          */
         public static void Load(String yamlFile, ILogger logger)
         {
             //Stream the input file
-            StreamReader streamReader = new StreamReader(yamlFile);
-            Load(streamReader, logger);
+            using (StreamReader streamReader = new StreamReader(yamlFile))
+            {
+                Load(streamReader, logger);
+            }
         }
 
         /*
-         * Loading YAML file
+         * Loading StreamReader
+         */
+        public static void Load(StreamReader streamReader)
+        {
+            Load(streamReader, null);
+        }
+
+        /*
+         * Loading StreamReader, logging to the given logger (log4net when null)
          */
         public static void Load(StreamReader streamReader, ILogger logger)
         {
@@ -93,7 +112,7 @@ namespace eBay.ApiClient.Auth.OAuth2
                 }
 
             }
-            logger.LogInformation("Loaded configuration for eBay oAuth Token");
+            (logger ?? defaultLogger).LogInformation("Loaded configuration for eBay oAuth Token");
 
         }
 
