@@ -2,7 +2,7 @@
 <package >
   <metadata>
     <id>eBay.OAuth.Client</id>
-    <version>3.0.0</version>
+    <version>2.1.0</version>
     <title>eBay OAuth C# Client</title>
     <owners>eBay Inc.</owners>
     <authors>Sandeep Dhiman, Lokesh Rishi</authors>
@@ -12,7 +12,7 @@
     <summary>eBay OAuth Client Library to get OAuth Access Tokens</summary>
     <description>The eBay OAuth Client Library supports different grant flows: Client Credentials, Authorization Code and Refresh Token. eBay OAuth Client is a class library that targets the .NET Standard 2.0. This library can be used by any .NET implementation that supports 2.0 version of the .NET Standard.The library caches the client credential grant type access token and refreshes the token if it’s already expired.
     </description>
-    <releaseNotes>3.0.0: BREAKING - log4net dependency bumped from 2.0.15 to 3.3.0 (major); consumers referencing log4net 2.x directly must upgrade to 3.3.0+ (NU1605 otherwise). RestSharp dependency corrected to 112.0.0 to match the compiled assembly. No changes to the eBay.OAuth.Client public API.</releaseNotes>
+    <releaseNotes>2.1.0: log4net dependency bumped from 2.0.15 to 3.3.0. Consumers referencing log4net 2.x directly must upgrade to 3.3.0+ (NU1605 otherwise). RestSharp dependency corrected to 112.0.0 to match the compiled assembly. No changes to the eBay.OAuth.Client public API.</releaseNotes>
     <copyright>Copyright 2018-2019 eBay Inc.</copyright>
     <readme>README.md</readme>
     <dependencies>
