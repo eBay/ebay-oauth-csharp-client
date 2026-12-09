@@ -2,25 +2,34 @@
 <package >
   <metadata>
     <id>eBay.OAuth.Client</id>
-    <version>2.0.3</version>
+    <version>2.1.0</version>
     <title>eBay OAuth C# Client</title>
     <owners>eBay Inc.</owners>
     <authors>Sandeep Dhiman, Lokesh Rishi</authors>
-    <licenseUrl>https://github.com/ebay/ebay-oauth-csharp-client/blob/master/LICENSE</licenseUrl>
+    <license type="expression">Apache-2.0</license>
     <projectUrl>https://github.com/ebay/ebay-oauth-csharp-client/</projectUrl>
     <requireLicenseAcceptance>true</requireLicenseAcceptance>
     <summary>eBay OAuth Client Library to get OAuth Access Tokens</summary>
-    <description>The eBay OAuth Client Library supports different grant flows: Client Credentials, Authorization Code and Refresh Token. eBay OAuth Client is a class library that targets the .NET Standard 2.0. This library can be used by any .NET implementation that supports 2.0 version of the .NET Standard.The library caches the client credential grant type access token and refreshes the token if it’s already expired.
+    <description>The eBay OAuth Client Library supports different grant flows: Client Credentials, Authorization Code and Refresh Token. eBay OAuth Client is a class library that targets .NET 6.0 and .NET Standard 2.0, so it can be used by applications on .NET 6.0 or later and on .NET Framework 4.7.2 or later. The library caches the client credential grant type access token and refreshes the token if it’s already expired.
     </description>
-    <releaseNotes>Fix of https://github.com/eBay/ebay-oauth-csharp-client/issues/2</releaseNotes>
+    <releaseNotes>2.1.0: New netstandard2.0 target, adding support for .NET Framework 4.7.2+ (contributed by bounav, #31). Pluggable logging via Microsoft.Extensions.Logging (contributed by bounav, #49): pass an ILogger&lt;OAuth2Api&gt; to the OAuth2Api constructor and an ILogger to CredentialUtil.Load. Without a logger the library logs to log4net exactly as before; that fallback will be removed in 3.0.0. log4net dependency bumped from 2.0.15 to 3.3.0: consumers referencing log4net 2.x directly must upgrade to 3.3.0+ (NU1605 otherwise). New dependency: Microsoft.Extensions.Logging.Abstractions 6.0.0+. RestSharp dependency corrected to 112.0.0 to match the compiled assembly. Fixed: token fetch success was logged even when the request failed. No breaking changes to the public API.</releaseNotes>
     <copyright>Copyright 2018-2019 eBay Inc.</copyright>
     <readme>README.md</readme>
     <dependencies>
       <group targetFramework="net6.0">
         <dependency id="YamlDotNet" version="13.1.1" />
-        <dependency id="RestSharp" version="110.2.0" />
-        <dependency id="log4net" version="2.0.15" />
+        <dependency id="RestSharp" version="112.0.0" />
+        <dependency id="log4net" version="3.3.0" />
+        <dependency id="Microsoft.Extensions.Logging.Abstractions" version="6.0.0" />
         <dependency id="Newtonsoft.Json" version="13.0.3" />
+      </group>
+      <group targetFramework="netstandard2.0">
+        <dependency id="YamlDotNet" version="13.1.1" />
+        <dependency id="RestSharp" version="112.0.0" />
+        <dependency id="log4net" version="3.3.0" />
+        <dependency id="Microsoft.Extensions.Logging.Abstractions" version="6.0.0" />
+        <dependency id="Newtonsoft.Json" version="13.0.3" />
+        <dependency id="System.Text.Json" version="8.0.5" />
       </group>
     </dependencies>
     <tags>eBay API OAuth</tags>
@@ -28,5 +37,6 @@
   <files>
     <file src="..\README.md" target="" />
     <file src="bin\Release\net6.0\*.dll" target="lib\net6.0" />
+    <file src="bin\Release\netstandard2.0\*.dll" target="lib\netstandard2.0" />
   </files>
 </package>

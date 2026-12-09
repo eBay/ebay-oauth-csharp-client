@@ -21,14 +21,14 @@ using System.Collections.Generic;
 using System.IO;
 using eBay.ApiClient.Auth.OAuth2.Model;
 using YamlDotNet.RepresentationModel;
-using log4net;
 using System.Collections.Concurrent;
+using Microsoft.Extensions.Logging;
 
 namespace eBay.ApiClient.Auth.OAuth2
 {
     public static class CredentialUtil {
 
-        private static readonly ILog log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly ILogger defaultLogger = new Log4NetLogger(typeof(CredentialUtil));
         static readonly ConcurrentDictionary<String, Credentials> envCredentials = new ConcurrentDictionary<String, Credentials>();
 
         public class Credentials {
@@ -54,19 +54,37 @@ namespace eBay.ApiClient.Auth.OAuth2
         }
 
         /*
-         * Loading StreamReader
+         * Loading YAML file
          */
         public static void Load(String yamlFile)
         {
-            //Stream the input file
-            StreamReader streamReader = new StreamReader(yamlFile);
-            Load(streamReader);
+            Load(yamlFile, null);
         }
 
         /*
-         * Loading YAML file
+         * Loading YAML file, logging to the given logger (log4net when null)
+         */
+        public static void Load(String yamlFile, ILogger logger)
+        {
+            //Stream the input file
+            using (StreamReader streamReader = new StreamReader(yamlFile))
+            {
+                Load(streamReader, logger);
+            }
+        }
+
+        /*
+         * Loading StreamReader
          */
         public static void Load(StreamReader streamReader)
+        {
+            Load(streamReader, null);
+        }
+
+        /*
+         * Loading StreamReader, logging to the given logger (log4net when null)
+         */
+        public static void Load(StreamReader streamReader, ILogger logger)
         {
            
             //Load the stream
@@ -94,7 +112,7 @@ namespace eBay.ApiClient.Auth.OAuth2
                 }
 
             }
-            log.Info("Loaded configuration for eBay oAuth Token");
+            (logger ?? defaultLogger).LogInformation("Loaded configuration for eBay oAuth Token");
 
         }
 

@@ -23,13 +23,29 @@ using RestSharp;
 using System.Net;
 using Newtonsoft.Json;
 using System.Text;
-using log4net;
+using Microsoft.Extensions.Logging;
 
 namespace eBay.ApiClient.Auth.OAuth2
 {
     public class OAuth2Api
     {
-        private static readonly ILog log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ILogger logger;
+
+        /*
+         * Logs to log4net, as in earlier versions.
+         */
+        public OAuth2Api() : this(null)
+        {
+        }
+
+        /*
+         * Logs to the given logger; falls back to log4net when null.
+         */
+        public OAuth2Api(ILogger<OAuth2Api> logger)
+        {
+            this.logger = (ILogger)logger ?? new Log4NetLogger(typeof(OAuth2Api));
+        }
+
         private static AppTokenCache appTokenCache = new AppTokenCache();
 
         private class AppTokenCache
@@ -88,7 +104,7 @@ namespace eBay.ApiClient.Auth.OAuth2
                 oAuthResponse = appTokenCache.GetValue(environment);
                 if (oAuthResponse != null && oAuthResponse.AccessToken != null && oAuthResponse.AccessToken.Token != null)
                 {
-                    log.Info("Returning token from cache for " + environment.ConfigIdentifier());
+                    logger.LogInformation("Returning token from cache for {Environment}", environment.ConfigIdentifier());
                     return oAuthResponse;
                 }
             }
@@ -151,7 +167,7 @@ namespace eBay.ApiClient.Auth.OAuth2
 
             sb.Append(OAuth2Util.CreateRequestPayload(queryParams));
 
-            log.Debug("Authorization url " + sb);
+            logger.LogDebug("Authorization url {AuthorizationUrl}", sb.ToString());
             return sb.ToString();
         }
 
@@ -280,7 +296,7 @@ namespace eBay.ApiClient.Auth.OAuth2
             if (response.StatusCode != HttpStatusCode.OK)
             {
                 oAuthResponse.ErrorMessage = response.Content;
-                log.Error("Error in fetching the token. Error:" + oAuthResponse.ErrorMessage);
+                logger.LogError("Error in fetching the token. Error:{ErrorMessage}", oAuthResponse.ErrorMessage);
             }
             else
             {
@@ -305,8 +321,8 @@ namespace eBay.ApiClient.Auth.OAuth2
                     };
                     oAuthResponse.RefreshToken = refreshToken;
                 }
+                logger.LogInformation("Fetched the token successfully from API");
             }
-            log.Info("Fetched the token successfully from API");
             return oAuthResponse;
         }
     }

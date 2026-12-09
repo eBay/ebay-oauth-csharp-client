@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+
+# Copyright 2026 eBay Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Packs the library from the hand-maintained nuspec and checks it against the csproj:
+# - same package version
+# - same dependency groups (the csproj PackageReferences are the source of truth)
+# - one assembly per target framework under lib/
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+project=ebay-oauth-csharp-client/ebay-oauth-csharp-client.csproj
+nuspec=ebay-oauth-csharp-client.nuspec
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+
+dotnet build "$project" -c Release
+dotnet pack "$project" -c Release --no-build -p:NuspecFile="$nuspec" -o "$out/nuspec"
+dotnet pack "$project" -c Release --no-build -o "$out/csproj"
+
+python3 - "$out" <<'EOF'
+import glob, sys, zipfile
+import xml.etree.ElementTree as ET
+
+out = sys.argv[1]
+
+def read(kind):
+    paths = glob.glob(f"{out}/{kind}/*.nupkg")
+    if len(paths) != 1:
+        sys.exit(f"expected one package in {kind}, found {paths}")
+    with zipfile.ZipFile(paths[0]) as z:
+        names = z.namelist()
+        spec = next(n for n in names if n.endswith(".nuspec") and "/" not in n)
+        root = ET.fromstring(z.read(spec))
+    ns = {"n": root.tag.split("}")[0].strip("{")}
+    meta = root.find("n:metadata", ns)
+    groups = {
+        g.get("targetFramework"): {(d.get("id"), d.get("version")) for d in g.findall("n:dependency", ns)}
+        for g in meta.findall("n:dependencies/n:group", ns)
+    }
+    return meta.find("n:version", ns).text, groups, names
+
+version, groups, files = read("nuspec")
+expected_version, expected_groups, _ = read("csproj")
+errors = []
+
+if version != expected_version:
+    errors.append(f"nuspec version {version} != csproj version {expected_version}")
+
+for tfm in sorted(set(groups) | set(expected_groups)):
+    have, want = groups.get(tfm, set()), expected_groups.get(tfm, set())
+    for id_, ver in sorted(want - have):
+        errors.append(f"[{tfm}] nuspec is missing or has a different version of {id_} (csproj: {ver})")
+    for id_, ver in sorted(have - want):
+        errors.append(f"[{tfm}] nuspec has {id_} {ver}, which the csproj does not reference")
+    lib = "lib/" + {".NETStandard2.0": "netstandard2.0"}.get(tfm, tfm) + "/ebay-oauth-csharp-client.dll"
+    if lib not in files:
+        errors.append(f"[{tfm}] {lib} is not in the package")
+
+if errors:
+    print("Package verification failed:", *errors, sep="\n  ")
+    sys.exit(1)
+print(f"Package {version} OK: " + ", ".join(sorted(groups)))
+EOF
