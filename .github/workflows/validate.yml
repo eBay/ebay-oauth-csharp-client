@@ -1,0 +1,73 @@
+name: Validate
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Supported runtimes: net472 exercises the library's netstandard2.0 build,
+  # net6.0 and net10.0 its net6.0 build.
+  validate:
+    name: validate (${{ matrix.framework }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        framework: [net472, net6.0, net10.0]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: |
+            6.0.x
+            10.0.x
+
+      - name: Restore
+        run: dotnet restore Tests/ebay-oauth-csharp-client-tests.csproj
+
+      - name: Build
+        run: dotnet build Tests/ebay-oauth-csharp-client-tests.csproj --no-restore -f ${{ matrix.framework }}
+
+      # .NET Framework tests need Windows; the netfx job below runs them.
+      - name: Test
+        if: matrix.framework != 'net472'
+        run: dotnet test Tests/ebay-oauth-csharp-client-tests.csproj --no-build -f ${{ matrix.framework }}
+
+  netfx:
+    name: test (net472, windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test Tests/ebay-oauth-csharp-client-tests.csproj -f net472
+
+  # The NuGet package is packed from a hand-maintained nuspec; keep it in sync with the csproj.
+  package:
+    name: verify package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Verify package
+        run: ./scripts/verify-package
