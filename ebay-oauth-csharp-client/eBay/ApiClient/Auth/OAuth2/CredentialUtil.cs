@@ -87,9 +87,11 @@ namespace eBay.ApiClient.Auth.OAuth2
         public static void Load(StreamReader streamReader, ILogger logger)
         {
            
-            //Load the stream
+            //Load the stream; reject cyclic aliases first (CVE-2026-142212, see YamlAliasGuard)
+            String text = streamReader.ReadToEnd();
+            YamlAliasGuard.EnsureNoCyclicAliases(text);
             YamlStream yaml = new YamlStream();
-            yaml.Load(streamReader);
+            yaml.Load(new StringReader(text));
 
             // Parse the stream
             var rootNode = (YamlMappingNode)yaml.Documents[0].RootNode;
