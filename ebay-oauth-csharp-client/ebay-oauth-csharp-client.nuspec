@@ -8,6 +8,7 @@
     <authors>Sandeep Dhiman, Lokesh Rishi</authors>
     <license type="expression">Apache-2.0</license>
     <projectUrl>https://github.com/ebay/ebay-oauth-csharp-client/</projectUrl>
+    <repository type="git" url="https://github.com/eBay/ebay-oauth-csharp-client" commit="$commit$" />
     <requireLicenseAcceptance>true</requireLicenseAcceptance>
     <summary>eBay OAuth Client Library to get OAuth Access Tokens</summary>
     <description>The eBay OAuth Client Library supports different grant flows: Client Credentials, Authorization Code and Refresh Token. eBay OAuth Client is a class library that targets .NET 6.0 and .NET Standard 2.0, so it can be used by applications on .NET 6.0 or later and on .NET Framework 4.7.2 or later. The library caches the client credential grant type access token and refreshes the token if it’s already expired.
