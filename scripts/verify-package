@@ -29,7 +29,7 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
 dotnet build "$project" -c Release
-dotnet pack "$project" -c Release --no-build -p:NuspecFile="$nuspec" -o "$out/nuspec"
+dotnet pack "$project" -c Release --no-build -p:NuspecFile="$nuspec" -p:NuspecProperties="commit=$(git rev-parse HEAD)" -o "$out/nuspec"
 dotnet pack "$project" -c Release --no-build -o "$out/csproj"
 
 python3 - "$out" <<'EOF'
