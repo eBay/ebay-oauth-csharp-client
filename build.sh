@@ -12,7 +12,9 @@ dotnet restore
 
 cd ..
 
-dotnet test --no-build Tests/ebay-oauth-csharp-client-tests.csproj
+# net472 tests need Windows (or Mono); CI runs them on windows-latest
+dotnet test --no-build Tests/ebay-oauth-csharp-client-tests.csproj -f net6.0
+dotnet test --no-build Tests/ebay-oauth-csharp-client-tests.csproj -f net10.0
 
 cd Tools
 
